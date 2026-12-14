@@ -446,6 +446,7 @@ async def get_article_list(page, press_code: str, max_count: int = 30) -> list[d
             title = (await link.inner_text()).strip()
             href  = await link.get_attribute("href")
             if title and href and "article" in href:
+                href = href.replace("n.news.naver.com", "news.naver.com")
                 candidates.append({"title": title, "url": href})
         if candidates:
             break
@@ -967,6 +968,8 @@ async def main():
         page = await ctx.new_page()
 
         for idx, entry in enumerate(press_ranking, 1):
+            if not entry.get("is_partner", False):
+                continue
             code        = entry["code"]
             name        = entry["name"]
             max_articles = entry["max_articles"]
